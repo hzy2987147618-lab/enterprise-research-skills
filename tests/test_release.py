@@ -34,7 +34,7 @@ class Integration(unittest.TestCase):
                 shutil.copyfile(SKILLS / name / "SKILL.md", src / "skills" / name / "SKILL.md")
             def run(*args):
                 with patch.object(sync, "ROOT", src), patch.object(Path, "home", return_value=home), \
-                     patch.object(os, "environ", {**os.environ, "CODEX_HOME": str(home / ".codex"), "DSH_AGENTS_HOME": ""}), \
+                     patch.object(os, "environ", {**os.environ, "CODEX_HOME": str(home / ".codex"), "DSH_HOME": str(home / ".dsh"), "DSH_AGENTS_HOME": ""}), \
                      patch.object(sys, "argv", ["sync.py", *args]), redirect_stdout(io.StringIO()):
                     return sync.main()
             clients = ["--agent", *sync.AGENTS]
@@ -100,17 +100,58 @@ class Integration(unittest.TestCase):
         self.assertEqual({p.parent.name for p in SKILLS.glob("*/SKILL.md")}, set(sync.NAMES))
         subprocess.run([sys.executable, "-B", "-X", "utf8", str(DD / "scripts/test_check_report.py")], check=True)
 
+    def test_one_install(self):
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            with ZipFile(io.BytesIO(dict(packages())["enterprise-research.zip"])) as z:
+                z.extractall(home / "downloads")
+            src = home / "downloads/enterprise-research"
+            env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(home / ".codex"),
+                       DSH_HOME=str(home / ".dsh"), DSH_AGENTS_HOME="")
+            clients = ["--agent", "qwenwork", "workbuddy", "codex", "pi", "deepseek", "claude"]
+
+            def run(*args):
+                return subprocess.run([sys.executable, "-B", "-X", "utf8", str(src / "sync.py"), *args],
+                                      cwd=src, env=env, capture_output=True).returncode
+
+            self.assertEqual(run(*clients, "--check"), 1)
+            legacy = home / ".pi/agent/skills" / sync.NAMES[0]
+            legacy.mkdir(parents=True)
+            (legacy / "SKILL.md").write_text("custom")
+            self.assertEqual(run(*clients), 1)
+            self.assertEqual((legacy / "SKILL.md").read_text(), "custom")
+            self.assertFalse((home / ".workbuddy").exists())
+            legacy.rename(home / "outside-skills")
+            self.assertEqual(run(*clients), 0)
+            self.assertEqual(run(*clients), 0)
+            self.assertEqual(run(*clients, "--check"), 0)
+            for path in [".agents", ".claude", ".qwenworkcn", ".workbuddy"]:
+                self.assertTrue((home / path / "skills/enterprise-research").samefile(src))
+            entry = src / "modules/enterprise-figures/GUIDE.md"
+            entry.rename(entry.with_suffix(".old"))
+            self.assertEqual(run(*clients, "--check"), 2)
+
     def test_packages(self):
         archives = dict(packages())
-        self.assertEqual(len(archives), 6)
+        self.assertEqual(list(archives), ["enterprise-research.zip"])
         for name, data in archives.items():
             with self.subTest(archive=name), ZipFile(io.BytesIO(data)) as z:
                 self.assertIsNone(z.testzip())
                 entries = z.namelist()
                 self.assertTrue(all(n.startswith(name[:-4] + "/") and ".." not in PurePosixPath(n).parts
                                     for n in entries))
-                self.assertEqual(sum(n.endswith("/SKILL.md") for n in entries),
-                                 4 if name == "enterprise-research-skills.zip" else 1)
+                self.assertEqual(sum(n.endswith("/SKILL.md") for n in entries), 1)
+                self.assertEqual(sum(n.endswith("/GUIDE.md") for n in entries), 4)
+                self.assertIn("enterprise-research/sync.py", entries)
+                for module in sync.NAMES:
+                    entry = f"enterprise-research/modules/{module}/GUIDE.md"
+                    self.assertIn(entry.removeprefix("enterprise-research/"),
+                                  z.read("enterprise-research/SKILL.md").decode())
+                    original = (SKILLS / module / "SKILL.md").read_text(encoding="utf-8")
+                    guide = original.split("\n---\n", 1)[1].lstrip().replace("](SKILL.md", "](GUIDE.md")
+                    self.assertEqual(z.read(entry).decode().replace("\r\n", "\n"), guide)
+                self.assertIn("enterprise-research/modules/humanizer-zh/LICENSE", entries)
+                self.assertEqual(z.read("enterprise-research/sync.py"), (ROOT / "sync.py").read_bytes())
                 for filename in entries:
                     if not filename.endswith(".md"):
                         continue

@@ -2,29 +2,31 @@
 
 # 安装与更新
 
-| 日常用法 | 选这个包 | 解压后应该看到什么 |
-| --- | --- | --- |
-| 在办公客户端添加一个综合技能 | [办公综合包](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip) | `enterprise-research/SKILL.md` 和四个模块的 `modules/` |
-| 多个助手共享，或准备自己修改 | [完整项目](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research-skills.zip) 或克隆仓库 | 根目录含 `sync.py`，四个技能位于 `skills/` |
-| 已有部分技能，只缺一个 | [尽调](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-due-diligence.zip) · [核查](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-sources.zip) · [制图](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-figures.zip) · [审校](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/humanizer-zh.zip) | 一个与技能同名的文件夹，内有 `SKILL.md` |
+**[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)**。所有客户端用这一个文件。解压后核对下面三项，研究材料另外保存。
 
-**同一个客户端选一种装法。** 综合包适合只提供一个上传入口的环境。完整项目需要从中选技能目录或运行脚本，不能直接当作单个技能上传。保存之前请检查内容，研究材料放在仓库外。
+| 包内文件 | 用途 |
+| --- | --- |
+| `enterprise-research/SKILL.md` | 客户端识别的唯一入口 |
+| `enterprise-research/modules/` | 四份 GUIDE.md 和各自的参考规则、表头、脚本及许可 |
+| `enterprise-research/sync.py` | 一台电脑共用一个目录时才运行。只导入技能无需运行 |
+
+同一客户端只需上传、手动放入目录或用脚本连接一次。已有单项技能时先备份，在原来的安装方式下更新，避免同时加载同名规则。
 
 ## 办公客户端
 
 | 客户端 | 从界面安装 | 本地共享 |
 | --- | --- | --- |
-| 千问办公 QwenWork | 扩展 → 技能 → 安装技能。选综合包。如果要求上传文件，先解压并保留入口和所有辅助目录 | `--agent qwenwork` 对应 `~/.qwenworkcn/skills/` |
-| WorkBuddy | 技能 → 添加技能 → 上传技能。选综合包或解压后的同名文件夹，再检查是否启用 | `--agent workbuddy` 对应 `~/.workbuddy/skills/` |
-| 豆包办公（豆包工作） | 技能 → 添加 → 上传技能。选综合包，或按提示选择直接含有 `SKILL.md` 的文件夹。若有工作伙伴设置，在使用的伙伴中启用 | 使用界面导入。更新时重新导入，不依赖客户端内部缓存路径 |
+| 千问办公 QwenWork | 扩展 → 技能 → 安装技能。选同一个 ZIP。如果要求上传文件，先解压并保留入口和所有辅助目录 | `--agent qwenwork` 对应 `~/.qwenworkcn/skills/` |
+| WorkBuddy | 技能 → 添加技能 → 上传技能。选同一个 ZIP 或解压后的同名文件夹，再检查是否启用 | `--agent workbuddy` 对应 `~/.workbuddy/skills/` |
+| 豆包办公（豆包工作） | 技能 → 添加 → 上传技能。选同一个 ZIP，或按提示选择直接含有 `SKILL.md` 的文件夹。若有工作伙伴设置，在使用的伙伴中启用 | 使用界面导入。更新时重新导入，不依赖客户端内部缓存路径 |
 
-不同版本的按钮名称可能不同。若只接受单个 Markdown 文件、不能添加辅助目录，请在可访问完整项目的环境里读取 [AGENTS.md](AGENTS.md)。单独粘贴入口会缺少调查维度、写作细则和脚本。
+不同版本的按钮名称可能不同。若只接受单个 Markdown 文件，请在能读文件夹的环境中打开解压目录，让助手先读 SKILL.md。单独粘贴入口会缺少调查维度、写作细则和脚本。
 
 安装后新开会话，输入“使用企业研究指南，仅回答这一个问题。去年披露的直接持股 40% 和本季披露的表决权 30% 能合成一张股权饼图吗？”应先分清时点和权利类型，保留表格，不推算其余股东占比。接着让助手说明它实际读到了哪份指南，确认辅助文件也可访问。
 
 ## 本地 Agent
 
-需要 Python 3.10+。路径里的 `~` 指当前用户主目录。在仓库根目录运行，只选需要的参数。多个参数共享同一路径时脚本会去重。
+运行连接脚本需要 Python 3.10+。路径里的 `~` 指当前用户主目录。手动安装时，把完整的 `enterprise-research` 文件夹放在下表目录里。也可以在解压目录运行连接脚本，只选需要的参数。多个参数共享同一路径时脚本会去重。
 
 | 客户端 | 参数 | 默认位置 |
 | --- | --- | --- |
@@ -41,28 +43,23 @@
 
 ### 多端同步
 
+把解压目录放到固定位置，在 `enterprise-research` 内打开终端。Windows 用 `python`，macOS 和 Linux 可用 `python3`。不要在客户端扫描的 skills 目录内部再嵌套一份安装包。
+
 ```sh
-git clone https://github.com/hzy2987147618-lab/enterprise-research-skills.git
-cd enterprise-research-skills
 python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 python sync.py --agent qwenwork workbuddy codex pi deepseek claude
 python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 ```
 
-1. 首次只检查时，未连接会返回 1。正式连接在 Windows 使用目录联接，在 macOS 和 Linux 使用目录符号链接。每个入口都指向本地仓库，脚本不联网。不要移动或删除这份仓库。
-2. 返回 0 表示选中目录已指向同一份文件。返回 1 也可能表示有同名目录或断开的链接，脚本会标出路径。发现冲突时整次不写入。返回 2 表示参数、路径、权限或文件系统异常，修好后重跑检查。
-3. 有定制版时先比较，保留独有内容并在其他位置备份。可以用 `--only` 跳过已经单独维护的技能。旧目录仍会被客户端优先读取时，核实入口后再决定如何迁移。不要在客户端直接删除指向共享目录的文件。
-4. 更新前检查 `git status --short` 与本次变更。确认工作区干净再执行 `git pull --ff-only`，重新运行连接命令加入新增技能。新开会话或在 Pi 中执行 `/reload`。ZIP 快照不会自动追踪 Git 更新。
-5. 跨电脑使用相同的发行版，或在各台电脑对照 `git rev-parse HEAD`。需要固定版本时可用 `git clone --branch v1.0.0 --depth 1 https://github.com/hzy2987147618-lab/enterprise-research-skills.git`。技能共享不会同步项目资料、历史对话、账号、密钥或 MCP 配置。
+- **检查。** `--check` 只查看连接。返回 0 表示路径一致，1 表示尚未连接或有冲突，2 表示参数、目录、文件或权限异常。路径一致后仍需到客户端新开会话试用。
+- **连接。** Windows 用目录联接，macOS 和 Linux 用目录符号链接。相同目标只连接一次。脚本不联网，不安装客户端。目录内的编辑会影响所有共享者，不要从任一客户端清空共享文件。
+- **冲突。** 发现已有同名入口、旧模块或失效链接时整次停止写入。先把原文件备份到扫描目录以外，核对本地修改后再迁移。旧技能满足需要时可直接保留。目录不完整时重新解压。
+- **更新。** 在别处解压新包，核对变更，备份定制内容后更新固定目录内的文件，重新检查连接。新开会话或在 Pi 执行 `/reload`。其他电脑要更新同一个包，上传型客户端要重新导入。目录连接不会同步聊天、密钥、底稿或账号。
+- **仅能读取文件。** 把解压目录交给有权读取文件的助手，指定先读 SKILL.md，再按表打开模块指南。若读不到辅助目录，无法完整执行调查流程。没有脚本环境时按同一规则手工核查。
 
-仅连接尽调和查证，或者指定两个已有项目的安装位置。
+### 已在使用源码的用户
 
-```sh
-python sync.py --agent workbuddy qwenwork --only enterprise-due-diligence enterprise-sources
-python sync.py --target "~/project-a/.agents/skills" --target "~/project-b/.claude/skills"
-```
-
-Windows 也可以在 PowerShell 中运行 `./install.ps1 -WhatIf` 检查默认目录，再运行 `./install.ps1`。若系统限制脚本，直接用 Python 命令。其他客户端若不接受目录链接，复制所需的完整技能目录或导入单项 ZIP，更新时需重新导入。
+本仓库的 `skills/` 是四个模块的维护位置。发行包从同一次提交生成。旧安装可继续用原有入口，无需再安装 ZIP。先检查 `git status --short` 和更新内容，确认没有未保存的改动后执行 `git pull --ff-only`，再用原连接参数加 `--check`。仓库脚本的 `--only` 只供按模块维护时使用。
 
 ### Claude Code 插件方式
 

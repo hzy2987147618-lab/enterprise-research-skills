@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[下载办公综合包 ↗](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)　 · 　[下载完整项目 ↗](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research-skills.zip)　 · 　[按平台安装](DOWNLOADS.md)　 · 　[版本与校验](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest)**
+**[下载企业研究技能 ZIP ↗](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)　 · 　[安装与多端同步](DOWNLOADS.md)　 · 　[查看示例](#先试一笔交付)　 · 　[发行说明与校验](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest)**
 
 </div>
 
@@ -19,17 +19,25 @@
 
 ## 第一次使用
 
-**千问办公、WorkBuddy、豆包办公**　下载[办公综合包](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)。打开客户端的技能管理，选添加或上传技能。若要求选文件夹，先解压，选择直接含有 `SKILL.md` 的 `enterprise-research` 目录。只装这一个包，就能核查、写报告、制图和审校。不要同时导入四个分包。
+**[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)**。千问办公、WorkBuddy、豆包办公、Codex、Pi、DeepSeek Harness 和 Claude Code 都用这一个包。里面只有一个技能入口，核查、尽调、制图和审校按任务调用。
 
-**Codex、Pi、DeepSeek Harness、Claude Code 等本地 Agent**　把仓库放在固定位置，只连接你使用的客户端。以下示例需要 Git 和 Python 3.10+，macOS 和 Linux 可把 `python` 换成 `python3`。
+1. **添加技能。** 客户端能上传 ZIP 就选原文件。要求文件夹时先解压，选直接含有 `SKILL.md` 的 `enterprise-research` 文件夹，保留整个 `modules` 目录。
+2. **只有本地技能目录时**，把上述文件夹放进客户端的 [skills 目录](DOWNLOADS.md#本地-agent)。几个助手共用一台电脑时，按下方方法连接同一个文件夹，省去逐个复制。
+3. **新开对话**，发送下面的示例。如果客户端没有启用技能或读不到模块，先看[安装与排查](DOWNLOADS.md)。
+
+<details>
+<summary><strong>让多个本地助手共用一份文件</strong></summary>
+
+把解压后的 `enterprise-research` 文件夹放到固定位置，在其中打开终端，只保留自己使用的客户端名称。需要 Python 3.10+，无需克隆仓库。
 
 ```sh
-git clone https://github.com/hzy2987147618-lab/enterprise-research-skills.git
-cd enterprise-research-skills
-python sync.py --agent codex claude pi deepseek
+python sync.py --agent qwenwork workbuddy codex pi deepseek claude
+python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 ```
 
-已存在同名目录时，脚本会列出冲突并停止写入。[查看各平台路径、冲突处理与跨设备更新](DOWNLOADS.md#多端同步)。只想试用时，解压[完整项目](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research-skills.zip)，让能读文件的助手先读根目录的 [AGENTS.md](AGENTS.md)。
+遇到已有同名技能或旧模块时，脚本会列出冲突并保留原件。已用源码安装的用户可继续原地更新。[连接规则与更新方法](DOWNLOADS.md#多端同步)
+
+</details>
 
 ## 先试一笔交付
 
@@ -45,14 +53,23 @@ python sync.py --agent codex claude pi deepseek
 
 如果助手直接给出 **75% 的回款率**，它假定了 450 万元全部对应这批已验收设备。核查时先找能支持这一步的证据。同一消息的转载也只算一次。
 
-## 按任务选技能
+## 一套技能能做什么
 
-| 想做的事 | 使用指南 | 单独下载 |
+**查一件事时直接给核查结果，做完整尽调时每家交一份报告。** 有旧稿时沿用能复核的内容，优先查有变化、相互矛盾或缺证的事项。
+
+| 交给助手的任务 | 它会怎么查 | 你能拿到什么 |
 | --- | --- | --- |
-| 查一家企业、处理名单或修订报告 | [企业尽职调查](skills/enterprise-due-diligence/README.md) | [尽调 ZIP](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-due-diligence.zip) |
-| 核对工商、投融资、客户和单笔交易 | [企业信息核查](skills/enterprise-sources/README.md) | [核查 ZIP](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-sources.zip) |
-| 按用途比较产品，画技术路线和经营图 | [企业研究制图](skills/enterprise-figures/README.md) | [制图 ZIP](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-figures.zip) |
-| 删套话，保留数字、条件、否定与归因 | [中文审校](skills/humanizer-zh/SKILL.md) | [审校 ZIP](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/humanizer-zh.zip) |
+| [识别主体与核实消息](skills/enterprise-sources/README.md) | 区分品牌、法人、曾用名和实际签约方。向股东、客户及交易对方反查，追到首次披露、更正和后续结果 | 一条条有编号的事实，注明期间、口径、证据位置、冲突与缺项。转载归在同一组 |
+| [判断业务走到哪一步](skills/enterprise-due-diligence/README.md) | 按产品线追问谁使用、谁采购、谁付款、按什么计价。分开看样机、试用、量产、发货、验收、收入与到账 | 产品、客户和交付进度表，说明已有证据支持到哪一步 |
+| [做单家或批量尽调](skills/enterprise-due-diligence/SKILL.md) | 核清每家 36 个必查问题，再选与业务相关的深查项。对照同行、成本、产能和现金，找可能推翻结论的事实 | 一页五节概要和 17 章正文。批量任务保留原名单行号、去重关系与逐家进度 |
+| [看股权与经营数据](skills/enterprise-figures/README.md) | 分开现有投资、历史退出和分支机构。直接持股、表决权与穿透权益分列，分母不清时保留表格 | 可以复核的表格。数据符合条件且有绘图环境时，输出可编辑 SVG 和预览 PNG |
+| [修订与中文审校](skills/humanizer-zh/SKILL.md) | 先分清局部批注和贯穿全文的口径。删空话以后，再核对数字、单位、时点、否定、条件及归因 | 保留原意的改稿，事实变化同步检查概要、图表与结论。没证据的部分不会补成事实 |
+
+### 重点看哪些经营风险
+
+每家都要查收入和利润质量、现金能支撑多久、营运资金占用、融资条款与退出义务、争议与处罚，以及哪些变化会推翻当前判断。例如，订单延迟一季时，先确认哪笔验收和回款会受影响，再看对应月份是否有债务到期。缺少付款节点或现金余额时，列出要补的材料，避免给出没有依据的月份。
+
+[查阅 66 项问题](skills/enterprise-due-diligence/references/investigation-dimensions.md) · [查看完整章名与写法](skills/enterprise-due-diligence/references/report-writing.md) · [按业务选择调查重点](skills/enterprise-due-diligence/references/sector-focus.md)
 
 <details>
 <summary><strong>查看产品树与可复制的任务示例</strong></summary>
@@ -71,15 +88,7 @@ python sync.py --agent codex claude pi deepseek
 
 ## 更新与复核
 
-共用本地目录时，在这一处检查并更新。仅在 `git status --short` 没有未保存改动且已核对更新内容时运行后两行。
-
-```sh
-git status --short
-git pull --ff-only
-python sync.py --agent codex claude pi deepseek --check
-```
-
-链接共享的是本机文件。另一台电脑需拉取同一版本，上传型客户端需重新导入新版。进行中的对话可能仍在使用旧内容，更新后新开会话，重试上面的匿名案例。
+共用目录的助手读取同一份规则，上传型客户端保存自己的副本。更新前备份本地改动，保持共享目录路径不变，上传型客户端重新导入同一个 ZIP。新开对话跑一遍上面的交付案例。多台电脑可以对照发行页的 SHA-256 校验值。
 
 查询服务、脚本和 Word/PDF 导出依赖实际可用的环境。[安装、可选扩展与故障排查](DOWNLOADS.md) · [测试和贡献](CONTRIBUTING.md) · [版本记录](CHANGELOG.md) · [安全反馈](SECURITY.md)
 

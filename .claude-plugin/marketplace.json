@@ -6,7 +6,7 @@
     {
       "name": "enterprise-research",
       "description": "核实公司经营事实，完成企业尽调、研究图表和中文审校。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./",
       "strict": false,
       "skills": [
