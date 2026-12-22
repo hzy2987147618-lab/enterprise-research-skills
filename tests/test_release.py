@@ -34,7 +34,7 @@ class Integration(unittest.TestCase):
                 shutil.copyfile(SKILLS / name / "SKILL.md", src / "skills" / name / "SKILL.md")
             def run(*args):
                 with patch.object(sync, "ROOT", src), patch.object(Path, "home", return_value=home), \
-                     patch.dict(os.environ, {"CODEX_HOME": str(home / ".codex"), "DSH_AGENTS_HOME": ""}), \
+                     patch.object(os, "environ", {**os.environ, "CODEX_HOME": str(home / ".codex"), "DSH_AGENTS_HOME": ""}), \
                      patch.object(sys, "argv", ["sync.py", *args]), redirect_stdout(io.StringIO()):
                     return sync.main()
             clients = ["--agent", *sync.AGENTS]
