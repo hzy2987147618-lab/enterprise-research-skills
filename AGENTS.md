@@ -7,6 +7,7 @@
 | 核实企业、合同、股东或一条新闻 | [企业信息核查](skills/enterprise-sources/SKILL.md) |
 | 研究一家企业、批量尽调、按批注修订 | [企业尽职调查](skills/enterprise-due-diligence/SKILL.md) |
 | 画产品树、技术路径或数据图 | [企业研究制图](skills/enterprise-figures/SKILL.md) |
+| 查 A 股公告、财务、行情或上市交易方的披露 | [A 股数据与披露核验](skills/a-stock-data/SKILL.md) |
 | 审校已有中文内容 | [中文审校](skills/humanizer-zh/SKILL.md) |
 
 完整任务以尽调指南为主。先核法人和时点，按产品及付款方拆业务。用核查指南记录事实，制图沿用同一事实编号。写完正文再提炼概要，中文审校后逐句回到原件。只核一件事时直接回答，附上还缺的凭据及用途。

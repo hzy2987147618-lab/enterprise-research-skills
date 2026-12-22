@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[下载企业研究技能 ZIP ↗](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)　 · 　[安装与多端同步](DOWNLOADS.md)　 · 　[查看示例](#先试一笔交付)　 · 　[发行说明与校验](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest)**
+**[从 GitHub 安装](#第一次使用)　 · 　[办公客户端上传包 ↗](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)　 · 　[安装与多端同步](DOWNLOADS.md)　 · 　[查看示例](#先试一笔交付)　 · 　[发行说明与校验](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest)**
 
 </div>
 
@@ -15,15 +15,28 @@
 | **66 个调查问题** | [30 项基础调查、30 项按业务选用、6 项必核深查](skills/enterprise-due-diligence/references/investigation-dimensions.md) |
 | **10 类业务** | 按[交付物、付款方和经营阶段](skills/enterprise-due-diligence/references/sector-focus.md#十个业务大类)选题，多业务可以组合 |
 | **17 章报告** | [一页五节概要与正文](skills/enterprise-due-diligence/references/report-writing.md#封面概要与目录)，从产品、技术和交易写到利润、现金与风险 |
+| **15 类 A 股与市场数据** | [公告、财务、行情、研报与其他市场数据](skills/a-stock-data/SKILL.md)，按实际问题查上市交易方披露 |
 | **6 种标准图** | [产品树、流程、分层、柱形、折线、环形](skills/enterprise-figures/README.md#制图参数)，保留可编辑 SVG 和 PNG |
 
 ## 第一次使用
 
-**[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)**。千问办公、WorkBuddy、豆包办公、Codex、Pi、DeepSeek Harness 和 Claude Code 都用这一个包。里面只有一个技能入口，核查、尽调、制图和审校按任务调用。
+五项技能共用同一套规则。选择一种安装方式即可。已经安装过同名技能的用户，先备份自己的改动，避免重复导入。
 
-1. **添加技能。** 客户端能上传 ZIP 就选原文件。要求文件夹时先解压，选直接含有 `SKILL.md` 的 `enterprise-research` 文件夹，保留整个 `modules` 目录。
-2. **只有本地技能目录时**，把上述文件夹放进客户端的 [skills 目录](DOWNLOADS.md#本地-agent)。几个助手共用一台电脑时，按下方方法连接同一个文件夹，省去逐个复制。
-3. **新开对话**，发送下面的示例。如果客户端没有启用技能或读不到模块，先看[安装与排查](DOWNLOADS.md)。
+### 从 GitHub 直接安装
+
+已安装 Node.js 和 Git 时，在项目目录运行下面一行。按提示选择使用的 Agent 和安装范围，无需手动下载或解压。
+
+```sh
+npx skills add hzy2987147618-lab/enterprise-research-skills --skill "*"
+```
+
+只想先看有哪些技能，可运行 `npx skills add hzy2987147618-lab/enterprise-research-skills --list`。按模块安装时，把 `"*"` 换成所需的技能名。例如 `enterprise-due-diligence` 负责完整报告，`a-stock-data` 负责 A 股查询。已有本地定制的目录不要直接覆盖。
+
+### 在办公客户端添加
+
+千问办公、WorkBuddy、豆包办公等客户端提供上传入口时，[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)。能接收 ZIP 时直接选择原文件，要求文件夹时解压并选择包含 `SKILL.md` 的 `enterprise-research` 目录。保留 `modules`，里面是同样五项技能的指南和工具。
+
+Codex、Pi、DeepSeek Harness、Claude Code 等也能通过[共享目录](DOWNLOADS.md#多端同步)读取这些文件。手动连接后，新开会话检查能否打开模块。模型、数据权限和文档工具按客户端实际配置使用。
 
 <details>
 <summary><strong>让多个本地助手共用一份文件</strong></summary>
@@ -60,6 +73,7 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 | 交给助手的任务 | 它会怎么查 | 你能拿到什么 |
 | --- | --- | --- |
 | [识别主体与核实消息](skills/enterprise-sources/README.md) | 区分品牌、法人、曾用名和实际签约方。向股东、客户及交易对方反查，追到首次披露、更正和后续结果 | 一条条有编号的事实，注明期间、口径、证据位置、冲突与缺项。转载归在同一组 |
+| [A 股公告与财务反查](skills/a-stock-data/SKILL.md) | 从上市股东、客户或供应商的披露追查交易，区分同名证券、公告与更正、合并与单体口径 | 可定位的披露记录和财务明细，列明未确认的履约阶段。代码参考按 15 个数据层读取 |
 | [判断业务走到哪一步](skills/enterprise-due-diligence/README.md) | 按产品线追问谁使用、谁采购、谁付款、按什么计价。分开看样机、试用、量产、发货、验收、收入与到账 | 产品、客户和交付进度表，说明已有证据支持到哪一步 |
 | [做单家或批量尽调](skills/enterprise-due-diligence/SKILL.md) | 核清每家 36 个必查问题，再选与业务相关的深查项。对照同行、成本、产能和现金，找可能推翻结论的事实 | 一页五节概要和 17 章正文。批量任务保留原名单行号、去重关系与逐家进度 |
 | [看股权与经营数据](skills/enterprise-figures/README.md) | 分开现有投资、历史退出和分支机构。直接持股、表决权与穿透权益分列，分母不清时保留表格 | 可以复核的表格。数据符合条件且有绘图环境时，输出可编辑 SVG 和预览 PNG |
@@ -86,10 +100,20 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 
 </details>
 
+## 生成空白调查表
+
+在尽调模块目录运行下面一行。源码安装进入 `skills/enterprise-due-diligence`，上传包进入 `modules/enterprise-due-diligence`。输出文件保存在项目工作目录，把命令中的 `项目目录` 换成已有目录的绝对路径。
+
+```sh
+python scripts/checklist.py "项目目录/调查清单.xlsx"
+```
+
+XLSX 需要 openpyxl。工作簿含逐项调查、事实、业务和判断四张表，可按事实编号追溯报告结论。只要清单时改用 `.csv`，仅需 Python 标准库。已有同名文件时脚本停止，保留手工填写的记录。
+
 ## 更新与复核
 
 共用目录的助手读取同一份规则，上传型客户端保存自己的副本。更新前备份本地改动，保持共享目录路径不变，上传型客户端重新导入同一个 ZIP。新开对话跑一遍上面的交付案例。多台电脑可以对照发行页的 SHA-256 校验值。
 
 查询服务、脚本和 Word/PDF 导出依赖实际可用的环境。[安装、可选扩展与故障排查](DOWNLOADS.md) · [测试和贡献](CONTRIBUTING.md) · [版本记录](CHANGELOG.md) · [安全反馈](SECURITY.md)
 
-项目采用 [MIT 许可](LICENSE)。中文审校按跨客户端需求精简了入口和测试附件，保留[原作者的 MIT 声明](skills/humanizer-zh/LICENSE)。外部扩展遵循各自许可。
+本项目原创内容采用 [MIT 许可](LICENSE)。中文审校保留[原作者的 MIT 声明](skills/humanizer-zh/LICENSE)。A 股数据模块沿用 [Apache 2.0](skills/a-stock-data/LICENSE)，保留作者署名及改动说明。第三方数据与扩展按各自许可和权限使用。

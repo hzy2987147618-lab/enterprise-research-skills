@@ -1,5 +1,6 @@
 """Offline integration checks. All writes stay inside disposable directories."""
 from contextlib import redirect_stdout
+import ast
 import csv
 import io
 import json
@@ -21,7 +22,7 @@ sys.path[:0] = [str(ROOT), str(DD / "scripts")]
 import sync
 from package import packages
 from check_report import content_review, ledger_review, NS, ET
-from checklist import dimensions
+from checklist import dimensions, workbook
 
 
 class Integration(unittest.TestCase):
@@ -131,6 +132,32 @@ class Integration(unittest.TestCase):
             entry.rename(entry.with_suffix(".old"))
             self.assertEqual(run(*clients, "--check"), 2)
 
+    def test_stock_layers(self):
+        stock = SKILLS / "a-stock-data"
+        layers = sorted((stock / "references").glob("*-layer.md"))
+        self.assertEqual([f.name[:2] for f in layers], [f"{i:02}" for i in range(1, 16)])
+        code = "\n".join(f.read_text(encoding="utf-8") for f in sorted((stock / "references").glob("*.md")))
+        self.assertEqual(len(re.findall(r"^def ", code, re.M)), 187)
+        blocks = re.findall(r"^```python\n(.*?)^```", code, re.M | re.S)
+        self.assertEqual(len(blocks), 91)
+        for block in blocks:
+            ast.parse(block)
+        self.assertIn("def cninfo_announcements(", layers[6].read_text(encoding="utf-8"))
+        self.assertIn("Apache License", (stock / "LICENSE").read_text(encoding="utf-8"))
+
+    def test_blank_workbook(self):
+        try:
+            import openpyxl
+        except ImportError:
+            self.skipTest("optional openpyxl is unavailable")
+        doc = openpyxl.load_workbook(io.BytesIO(workbook(dimensions())))
+        self.assertEqual(doc.sheetnames, ["逐项调查", "事实", "业务", "判断"])
+        self.assertEqual([ws.max_column for ws in doc], [13, 12, 12, 8])
+        self.assertEqual([ws.max_row for ws in doc], [70, 1, 1, 1])
+        self.assertEqual(sum(row[4] == "未查" for row in list(doc.worksheets[0].values)[4:]), 36)
+        self.assertFalse(any("缺列" in m for m in ledger_review(doc["事实"].values, "")))
+        doc.close()
+
     def test_packages(self):
         archives = dict(packages())
         self.assertEqual(list(archives), ["enterprise-research.zip"])
@@ -141,7 +168,7 @@ class Integration(unittest.TestCase):
                 self.assertTrue(all(n.startswith(name[:-4] + "/") and ".." not in PurePosixPath(n).parts
                                     for n in entries))
                 self.assertEqual(sum(n.endswith("/SKILL.md") for n in entries), 1)
-                self.assertEqual(sum(n.endswith("/GUIDE.md") for n in entries), 4)
+                self.assertEqual(sum(n.endswith("/GUIDE.md") for n in entries), 5)
                 self.assertIn("enterprise-research/sync.py", entries)
                 for module in sync.NAMES:
                     entry = f"enterprise-research/modules/{module}/GUIDE.md"
@@ -150,7 +177,19 @@ class Integration(unittest.TestCase):
                     original = (SKILLS / module / "SKILL.md").read_text(encoding="utf-8")
                     guide = original.split("\n---\n", 1)[1].lstrip().replace("](SKILL.md", "](GUIDE.md")
                     self.assertEqual(z.read(entry).decode().replace("\r\n", "\n"), guide)
+                for module in sync.NAMES:
+                    for src in (SKILLS / module).rglob("*"):
+                        if not src.is_file() or "__pycache__" in src.parts:
+                            continue
+                        key = src.relative_to(SKILLS / module).as_posix()
+                        if key.startswith("agents/") or key == "SKILL.md":
+                            continue
+                        source = src.read_bytes()
+                        if key.endswith(".md"):
+                            source = source.replace(b"](SKILL.md", b"](GUIDE.md")
+                        self.assertEqual(z.read(f"enterprise-research/modules/{module}/{key}"), source, key)
                 self.assertIn("enterprise-research/modules/humanizer-zh/LICENSE", entries)
+                self.assertIn("enterprise-research/modules/a-stock-data/LICENSE", entries)
                 self.assertEqual(z.read("enterprise-research/sync.py"), (ROOT / "sync.py").read_bytes())
                 for filename in entries:
                     if not filename.endswith(".md"):
@@ -159,6 +198,7 @@ class Integration(unittest.TestCase):
                     if filename.endswith("/SKILL.md"):
                         self.assertIn(f"\nname: {PurePosixPath(filename).parent.name}\n", text)
                         self.assertIn("\ndescription: ", text)
+                    text = re.sub(r"^```[^\n]*\n.*?^```[^\n]*$", "", text, flags=re.M | re.S)
                     for link in re.findall(r"\]\(([^()\n]+)\)", text):
                         path = link.split("#", 1)[0]
                         if not path or "://" in path:

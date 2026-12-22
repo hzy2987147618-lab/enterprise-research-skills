@@ -6,7 +6,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-NAMES = ("enterprise-due-diligence", "enterprise-sources", "enterprise-figures", "humanizer-zh")
+NAMES = ("enterprise-due-diligence", "enterprise-sources", "enterprise-figures", "humanizer-zh", "a-stock-data")
 AGENTS = {
     "codex": ".agents", "claude": ".claude", "claude-code": ".claude", "qwenwork": ".qwenworkcn",
     "workbuddy": ".workbuddy", "pi": ".agents", "deepseek": ".agents",

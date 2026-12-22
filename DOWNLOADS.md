@@ -2,12 +2,25 @@
 
 # 安装与更新
 
-**[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)**。所有客户端用这一个文件。解压后核对下面三项，研究材料另外保存。
+## 直接安装五项技能
+
+在已有 Node.js 和 Git 的环境中，可从 GitHub 选取技能。第一行只列出入口。第二行按提示选择客户端，安装前核对目标位置和已有定制。
+
+```sh
+npx skills add hzy2987147618-lab/enterprise-research-skills --list
+npx skills add hzy2987147618-lab/enterprise-research-skills --skill "*"
+```
+
+五个入口依次负责尽调、核查、制图、中文审校和 A 股数据。只选一项时把 `"*"` 替换为对应名称。用这种方式安装后，按 Skills CLI 的更新方式维护即可。
+
+## 上传或手动连接
+
+**[下载 enterprise-research.zip](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest/download/enterprise-research.zip)**。上传和手动连接都用这一个文件。解压后核对下面三项，研究材料另外保存。
 
 | 包内文件 | 用途 |
 | --- | --- |
 | `enterprise-research/SKILL.md` | 客户端识别的唯一入口 |
-| `enterprise-research/modules/` | 四份 GUIDE.md 和各自的参考规则、表头、脚本及许可 |
+| `enterprise-research/modules/` | 五个模块的 GUIDE.md 和各自的参考规则、表头、脚本及许可 |
 | `enterprise-research/sync.py` | 一台电脑共用一个目录时才运行。只导入技能无需运行 |
 
 同一客户端只需上传、手动放入目录或用脚本连接一次。已有单项技能时先备份，在原来的安装方式下更新，避免同时加载同名规则。
@@ -59,7 +72,7 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 
 ### 已在使用源码的用户
 
-本仓库的 `skills/` 是四个模块的维护位置。发行包从同一次提交生成。旧安装可继续用原有入口，无需再安装 ZIP。先检查 `git status --short` 和更新内容，确认没有未保存的改动后执行 `git pull --ff-only`，再用原连接参数加 `--check`。仓库脚本的 `--only` 只供按模块维护时使用。
+本仓库的 `skills/` 是五个模块的维护位置。发行包从同一次提交生成。旧安装可继续用原有入口，无需再安装 ZIP。先检查 `git status --short` 和更新内容，确认没有未保存的改动后执行 `git pull --ff-only`，再用原连接参数加 `--check`。仓库脚本的 `--only` 只供按模块维护时使用。
 
 ### Claude Code 插件方式
 
@@ -70,25 +83,16 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 /plugin install enterprise-research@enterprise-research-skills
 ```
 
-### 使用通用 Skills CLI
-
-已安装 Node.js 且允许下载 CLI 时，在终端先列出技能，再选择安装。由 CLI 管理的副本按该工具的更新机制维护。
-
-```sh
-npx skills add hzy2987147618-lab/enterprise-research-skills --list
-npx skills add hzy2987147618-lab/enterprise-research-skills --skill enterprise-sources -a codex
-```
-
 ## 按需扩展
 
 | 需要的能力 | 怎么准备 |
 | --- | --- |
-| A 股公告、财务和交易方披露 | [a-stock-data 3.11.2 独立下载](https://codeload.github.com/simonlin1212/a-stock-data/zip/e48df42f8ca9fdd1096016f12d1e2db3e1caf2c1)。解压后将包含 SKILL.md 的文件夹命名为 `a-stock-data`，放在项目外。已有版本可直接用 |
+| A 股公告、财务和交易方披露 | 已内置 [a-stock-data](skills/a-stock-data/SKILL.md)，基于 3.10.5。只查公告时按公告层准备所需环境。无需再装同名技能 |
 | 英文润色 | [humanizer 独立下载](https://codeload.github.com/blader/humanizer/zip/a7d8ee075f06e624024beac0d4485b179a5e16ab)，与中文审校分段使用 |
 | 工商、股权、司法与公告 | [企业信息检索技能集](https://codeload.github.com/duhu2000/financial-services-qcc/zip/fb1289cf1c58fa99a3af37d594488400a22974b7) · [iFinD 安装入口](https://mcp.51ifind.com/gwstatic/static/ds_web/ifind-mcp-web/skills/SKILL_INSTALL_GUIDE.md)，按授权选择 |
-| 外部网页与新闻 | [Agent Reach 下载](https://codeload.github.com/Panniantong/Agent-Reach/zip/3bf3f00078d32d023b3ee150906e7cd006312e8a) · [只读新闻服务](mcp/cn-finance-news/server.py) · [连接说明](skills/enterprise-sources/connections.md) |
+| 外部网页与新闻 | [Agent Reach 下载](https://codeload.github.com/Panniantong/Agent-Reach/zip/3bf3f00078d32d023b3ee150906e7cd006312e8a) · [只读新闻服务](skills/enterprise-sources/scripts/server.py) · [连接说明](skills/enterprise-sources/connections.md) |
 | 文档及图表 | 脚本复核 Word 和 CSV 仅需 Python 标准库。读取 XLSX 另需 openpyxl。绘图需要 Matplotlib 3.8+ 和中文字体。Word 排版、目录和 PDF 需要另有文档工具 |
 
-要把已检查的扩展与内置技能一起连接，可执行 `python sync.py --agent claude pi --extra "~/extensions/a-stock-data"`。扩展目录名必须与入口里的 name 一致。第三方包单独维护，更新前检查其许可和依赖。严格校验 YAML 的客户端如拒绝原版扩展，可在个人副本里把非标准的 origin 和 version 放到 metadata 下，保留原始版本与许可。
+要把已检查的扩展与内置技能一起连接，可执行 `python sync.py --agent claude pi --extra "~/extensions/humanizer"`。扩展目录名必须与入口里的 name 一致。第三方包单独维护，更新前检查其许可和依赖。严格校验 YAML 的客户端如拒绝原版扩展，可在个人副本里把非标准的 origin 和 version 放到 metadata 下，保留原始版本与许可。
 
 [回到匿名验收例](README.md#先试一笔交付) · [查看交付规则](skills/enterprise-due-diligence/SKILL.md)

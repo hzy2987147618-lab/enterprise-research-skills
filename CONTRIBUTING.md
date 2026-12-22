@@ -32,4 +32,4 @@ python -B -X utf8 tests/test_release.py -v
 python -B -X utf8 package.py ../release-output
 ```
 
-输出目录须为新路径。发布前检查唯一的 enterprise-research.zip、四份模块指南、同步脚本、MIT 文件和 SHA256SUMS.txt。检查工作流只读，不会自动提交、打标签或发布。
+输出目录须为新路径。发布前检查唯一的 enterprise-research.zip、五个模块的指南、同步脚本、MIT 文件和 SHA256SUMS.txt。检查工作流只读，不会自动提交、打标签或发布。

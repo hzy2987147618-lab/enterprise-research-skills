@@ -10,7 +10,7 @@ from sync import ROOT, NAMES
 
 ENTRY = """---
 name: enterprise-research
-description: 用于企业尽调、批量研究、事实核查、研究制图和中文审校。可核实融资、股权、客户、订单、交付与回款，按产品和付款方判断商业化进度，撰写或修订 17 章报告。单项任务直接使用相应模块。
+description: 用于企业尽调、批量研究、事实核查、研究制图和中文审校。可查 A 股公告与财报，核实融资、股权、客户、订单、交付与回款，按产品和付款方判断商业化进度，撰写或修订 17 章报告。单项任务直接使用相应模块。
 ---
 
 """
@@ -39,7 +39,7 @@ def packages():
     guide += """
 ## 包内调用
 
-上表四个模块都在本目录中。遇到指南中的技能名，按上表打开对应的 GUIDE.md。相对路径和脚本命令从该指南所在目录解析，输出另存到项目目录。不要重复安装同名模块。只在用户主动要求连接客户端时才考虑运行根目录的 sync.py。
+上表五个模块都在本目录中。遇到指南中的技能名，按上表打开对应的 GUIDE.md。相对路径和脚本命令从该指南所在目录解析，输出另存到项目目录。不要重复安装同名模块。只在用户主动要求连接客户端时才考虑运行根目录的 sync.py。
 """
     payload = {"SKILL.md": guide.encode(), "LICENSE": files["LICENSE"], "sync.py": files["sync.py"]}
     for name in NAMES:
@@ -49,7 +49,7 @@ def packages():
             raise ValueError(f"缺少 {name} 入口")
         contents.setdefault("LICENSE", files["LICENSE"])
         for key, value in contents.items():
-            if key.startswith(("agents/", "tests/")) or key.startswith("scripts/test_"):
+            if key.startswith("agents/"):
                 continue
             if key == "SKILL.md":
                 key = "GUIDE.md"
