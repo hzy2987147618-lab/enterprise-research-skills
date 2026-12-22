@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 314" width="1200" height="314" role="img" aria-labelledby="title">
+  <title id="title">企业研究与尽调 · Enterprise Research Skills</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".2">
+      <stop stop-color="#081925"/><stop offset="1" stop-color="#123444"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#c7fbf6" opacity=".18"/>
+    </pattern>
+    <path id="layer" d="M0 -71 L175 0 L0 71 L-175 0 Z"/>
+  </defs>
+  <rect width="1200" height="314" rx="17" fill="url(#bg)"/>
+  <path fill="url(#dots)" d="M624 12H1186V302H624z"/>
+  <g font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <path d="M66 60h9v18h-9zm15-8h9v26h-9zm15-9h9v35h-9z" fill="#79e6c5"/>
+    <text x="126" y="73" fill="#9bdecc" font-weight="600" letter-spacing="4.4" font-size="17">ENTERPRISE RESEARCH SKILLS</text>
+    <text x="60" y="164" font-size="65" font-weight="700" fill="#f5f9f9" letter-spacing="3">企业研究与尽调</text>
+    <text x="65" y="230" font-size="25" letter-spacing="2" fill="#c3d6dc">事实核查　 /　经营分析　 /　制图　 /　审校</text>
+    <path d="M65 267H580" stroke="#89aabb" opacity=".37"/>
+  </g>
+  <g transform="translate(924 112)" stroke-linejoin="round" stroke-width="1.6">
+    <path stroke="#9de8d5" stroke-dasharray="4 5" stroke-opacity=".48" d="M-175 0v90M175 0v90M0 71v90"/>
+    <use href="#layer" y="90" fill="#25546b" fill-opacity=".91" stroke="#6299ad"/>
+    <use href="#layer" y="45" fill="#286875" fill-opacity=".94" stroke="#76bbcb"/>
+    <use href="#layer" fill="#164f5b" stroke="#89ead2"/>
+    <g transform="matrix(1 .405 -1 .405 0 -71)" fill="none" stroke="#54818d">
+      <path d="M35 0v175M70 0v175M105 0v175M140 0v175M0 35h175M0 70h175M0 105h175M0 140h175" opacity=".7"/>
+      <path d="M35 140H70V70H105V35H140" stroke="#82f9cd" stroke-width="5"/>
+    </g>
+    <g fill="#beffe5" stroke="#15404c" stroke-width="3"><circle cx="-105" r="7"/><circle cx="0" cy="-14" r="7"/><circle cx="35" r="7"/><circle cx="105" r="7"/></g>
+  </g>
+</svg>
