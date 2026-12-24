@@ -88,7 +88,12 @@ npx skills add hzy2987147618-lab/enterprise-research-skills --skill enterprise-d
 
 下面是一家企业的完整调查流程。单条消息核查、制图或改稿可以从相应技能直接开始。虚线表示有权限时查外部材料，涉及上市主体时查 A 股披露。
 
-```mermaid
+![企业研究与尽调流程。获准材料和 A 股披露进入信息核查，经事实表交给报告与制图，再审校复核。](docs/architecture.png)
+
+<details>
+<summary><strong>查看 Mermaid 源码</strong></summary>
+
+```text
 ---
 config:
   flowchart:
@@ -127,6 +132,8 @@ flowchart TB
     class fact,draft,output records
     class edit review
 ```
+
+</details>
 
 **模块之间怎么交接。** 完整调查先确认要查哪个法人、查到哪一天。信息核查把原件、口径和冲突写入同一编号的事实记录。正文和图表使用这些编号，审校后再回原件。事实有变时，沿编号回查概要、正文、表格、图表与结论。[查看工作指南](AGENTS.md)
 
