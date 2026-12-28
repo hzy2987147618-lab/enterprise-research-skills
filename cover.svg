@@ -13,7 +13,7 @@
   <path fill="url(#dots)" d="M624 12H1186V302H624z"/>
   <g font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
     <path d="M66 60h9v18h-9zm15-8h9v26h-9zm15-9h9v35h-9z" fill="#79e6c5"/>
-    <text x="126" y="73" fill="#9bdecc" font-weight="600" letter-spacing="4.4" font-size="17">ENTERPRISE RESEARCH SKILLS</text>
+    <text x="126" y="73" fill="#9bdecc" font-weight="600" letter-spacing="4.4" font-size="17">ENTERPRISE RESEARCH SKILL</text>
     <text x="60" y="164" font-size="65" font-weight="700" fill="#f5f9f9" letter-spacing="3">企业研究与尽调</text>
     <text x="65" y="230" font-size="25" letter-spacing="2" fill="#c3d6dc">事实核查　 /　经营分析　 /　制图　 /　审校</text>
     <path d="M65 267H580" stroke="#89aabb" opacity=".37"/>

@@ -2,16 +2,22 @@
 
 # 安装与更新
 
-## 直接安装五项技能
+## 从 GitHub 安装
 
-在已有 Node.js 和 Git 的环境中，可从 GitHub 选取技能。第一行只列出入口。第二行按提示选择客户端，安装前核对目标位置和已有定制。
+已准备好 Node.js 和 Git 时，第一行列出本仓库的唯一入口，第二行按提示选择客户端及安装范围。
 
 ```sh
 npx skills add hzy2987147618-lab/enterprise-research-skills --list
-npx skills add hzy2987147618-lab/enterprise-research-skills --skill "*"
+npx skills add hzy2987147618-lab/enterprise-research-skills --skill enterprise-research
 ```
 
-五个入口依次负责尽调、核查、制图、中文审校和 A 股数据。只选一项时把 `"*"` 替换为对应名称。用这种方式安装后，按 Skills CLI 的更新方式维护即可。
+## 从旧版升级
+
+- **原来上传的是 `enterprise-research.zip`**。备份定制内容后，用新版更新已有入口，避免在同一客户端再装一份。
+- **原来安装了五项独立技能**。新版使用新名称，安装它不会自动撤销旧入口。先查清安装范围和目录指向，备份自己的修改。在新项目里验证新版，再从原客户端停用旧版研究入口。独立用于其他项目的中文审校或 A 股技能可以保留在其他环境。
+- **原来通过目录联接或符号链接共享源码**。保留旧目录，在另一位置准备新版。直接更新旧目录会让指向旧路径的连接失效。先检查所有使用方，再按需解除旧连接并连接新版。不要通过链接清空源目录。
+
+新开会话，确认能读到 `enterprise-research/SKILL.md` 和五份模块指南，再做[离线试用](README.md#先试一笔交付)。安装器的 `--list` 只检查指定仓库，不能排除客户端里还留着旧版。
 
 ## 上传或手动连接
 
@@ -70,9 +76,9 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 - **更新。** 在别处解压新包，核对变更，备份定制内容后更新固定目录内的文件，重新检查连接。新开会话或在 Pi 执行 `/reload`。其他电脑要更新同一个包，上传型客户端要重新导入。目录连接不会同步聊天、密钥、底稿或账号。
 - **仅能读取文件。** 把解压目录交给有权读取文件的助手，指定先读 SKILL.md，再按表打开模块指南。若读不到辅助目录，无法完整执行调查流程。没有脚本环境时按同一规则手工核查。
 
-### 已在使用源码的用户
+### 使用源码共享
 
-本仓库的 `skills/` 是五个模块的维护位置。发行包从同一次提交生成。旧安装可继续用原有入口，无需再安装 ZIP。先检查 `git status --short` 和更新内容，确认没有未保存的改动后执行 `git pull --ff-only`，再用原连接参数加 `--check`。仓库脚本的 `--only` 只供按模块维护时使用。
+在 v2 仓库根目录执行上面的共享命令。脚本连接 `skills/enterprise-research/`，只共享一个入口。更新同一主版本前检查 `git status --short` 和上游变更，备份定制内容后再更新，并用原连接参数加 `--check` 复核。
 
 ### Claude Code 插件方式
 
@@ -87,12 +93,12 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 
 | 需要的能力 | 怎么准备 |
 | --- | --- |
-| A 股公告、财务和交易方披露 | 已内置 [a-stock-data](skills/a-stock-data/SKILL.md)，基于 3.10.5。只查公告时按公告层准备所需环境。无需再装同名技能 |
+| A 股公告、财务和交易方披露 | 已内置 [a-stock-data](skills/enterprise-research/modules/a-stock-data/GUIDE.md)，基于 3.10.5。只查公告时按公告层准备所需环境。无需再装同名技能 |
 | 英文润色 | [humanizer 独立下载](https://codeload.github.com/blader/humanizer/zip/a7d8ee075f06e624024beac0d4485b179a5e16ab)，与中文审校分段使用 |
 | 工商、股权、司法与公告 | [企业信息检索技能集](https://codeload.github.com/duhu2000/financial-services-qcc/zip/fb1289cf1c58fa99a3af37d594488400a22974b7) · [iFinD 安装入口](https://mcp.51ifind.com/gwstatic/static/ds_web/ifind-mcp-web/skills/SKILL_INSTALL_GUIDE.md)，按授权选择 |
-| 外部网页与新闻 | [Agent Reach 下载](https://codeload.github.com/Panniantong/Agent-Reach/zip/3bf3f00078d32d023b3ee150906e7cd006312e8a) · [只读新闻服务](skills/enterprise-sources/scripts/server.py) · [连接说明](skills/enterprise-sources/connections.md) |
+| 外部网页与新闻 | [Agent Reach 下载](https://codeload.github.com/Panniantong/Agent-Reach/zip/3bf3f00078d32d023b3ee150906e7cd006312e8a) · [只读新闻服务](skills/enterprise-research/modules/enterprise-sources/scripts/server.py) · [连接说明](skills/enterprise-research/modules/enterprise-sources/connections.md) |
 | 文档及图表 | 脚本复核 Word 和 CSV 仅需 Python 标准库。读取 XLSX 另需 openpyxl。绘图需要 Matplotlib 3.8+ 和中文字体。Word 排版、目录和 PDF 需要另有文档工具 |
 
 要把已检查的扩展与内置技能一起连接，可执行 `python sync.py --agent claude pi --extra "~/extensions/humanizer"`。扩展目录名必须与入口里的 name 一致。第三方包单独维护，更新前检查其许可和依赖。严格校验 YAML 的客户端如拒绝原版扩展，可在个人副本里把非标准的 origin 和 version 放到 metadata 下，保留原始版本与许可。
 
-[回到匿名验收例](README.md#先试一笔交付) · [查看交付规则](skills/enterprise-due-diligence/SKILL.md)
+[回到匿名验收例](README.md#先试一笔交付) · [查看交付规则](skills/enterprise-research/modules/enterprise-due-diligence/GUIDE.md)

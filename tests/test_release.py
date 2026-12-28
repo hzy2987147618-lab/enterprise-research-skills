@@ -16,7 +16,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ROOT / "skills"
+ENTRY = ROOT / "skills/enterprise-research"
+SKILLS = ENTRY / "modules"
 DD = SKILLS / "enterprise-due-diligence"
 sys.path[:0] = [str(ROOT), str(DD / "scripts")]
 import sync
@@ -30,9 +31,8 @@ class Integration(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             home = Path(tmp)
             src = home / "research"
-            for name in sync.NAMES:
-                (src / "skills" / name).mkdir(parents=True)
-                shutil.copyfile(SKILLS / name / "SKILL.md", src / "skills" / name / "SKILL.md")
+            skill = src / "skills/enterprise-research"
+            shutil.copytree(ENTRY, skill)
             def run(*args):
                 with patch.object(sync, "ROOT", src), patch.object(Path, "home", return_value=home), \
                      patch.object(os, "environ", {**os.environ, "CODEX_HOME": str(home / ".codex"), "DSH_HOME": str(home / ".dsh"), "DSH_AGENTS_HOME": ""}), \
@@ -49,14 +49,15 @@ class Integration(unittest.TestCase):
             self.assertEqual(run(*clients), 0)
             self.assertEqual(run(*clients), 0)
             self.assertEqual(run(*clients, "--check"), 0)
-            source = src / "skills" / sync.NAMES[0] / "SKILL.md"
+            source = skill / "SKILL.md"
             source.write_text(source.read_text(encoding="utf-8") + "\nRevision 2", encoding="utf-8")
             for root in set(sync.AGENTS.values()):
+                dest = home / root / "skills/enterprise-research"
+                self.assertTrue(dest.samefile(skill))
+                self.assertEqual((dest / "SKILL.md").read_bytes(), source.read_bytes())
                 for name in sync.NAMES:
-                    dest = home / root / "skills" / name
-                    self.assertTrue(dest.samefile(src / "skills" / name))
-                self.assertEqual((home / root / "skills" / sync.NAMES[0] / "SKILL.md").read_bytes(), source.read_bytes())
-            custom = home / "private skills" / sync.NAMES[0]
+                    self.assertFalse((dest.parent / name).exists())
+            custom = home / "private skills/enterprise-research"
             custom.mkdir(parents=True)
             (custom / "SKILL.md").write_text("local")
             self.assertEqual(run("--target", str(custom.parent)), 1)
@@ -97,8 +98,10 @@ class Integration(unittest.TestCase):
 
     def test_discovery(self):
         data = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual({Path(p).name for p in data["plugins"][0]["skills"]}, set(sync.NAMES))
-        self.assertEqual({p.parent.name for p in SKILLS.glob("*/SKILL.md")}, set(sync.NAMES))
+        self.assertEqual(data["plugins"][0]["skills"], ["./skills/enterprise-research"])
+        self.assertEqual(list(ENTRY.parent.rglob("SKILL.md")), [ENTRY / "SKILL.md"])
+        self.assertEqual({p.parent.name for p in SKILLS.glob("*/GUIDE.md")}, set(sync.NAMES))
+        self.assertIn("$enterprise-research ", (ENTRY / "agents/openai.yaml").read_text(encoding="utf-8"))
         subprocess.run([sys.executable, "-B", "-X", "utf8", str(DD / "scripts/test_check_report.py")], check=True)
 
     def test_one_install(self):
@@ -131,6 +134,29 @@ class Integration(unittest.TestCase):
             entry = src / "modules/enterprise-figures/GUIDE.md"
             entry.rename(entry.with_suffix(".old"))
             self.assertEqual(run(*clients, "--check"), 2)
+
+    def test_news_dates(self):
+        try:
+            import runpy
+            tools = runpy.run_path(str(SKILLS / "enterprise-sources/scripts/server.py"))
+        except ModuleNotFoundError as error:
+            self.skipTest(f"Optional news dependency unavailable: {error.name}")
+        html = "".join(f'<a href="/{path}">虚构新闻标题样例</a>' for path in
+                       ["money/article/AB200258105.html", "2025-02-29/doc", "2024/02/29/doc", "t20251201_45"])
+        read = tools["page_items"]
+        with patch.dict(read.__globals__, read_url=lambda url: html.encode()):
+            rows = read("https://example.org", ".")
+        self.assertEqual([r.get("date_in_url") for r in rows], ["2025-12-01", "2024-02-29", None, None])
+        self.assertEqual(len(tools["list_sources"]()), 28)
+
+    def test_docs(self):
+        for file in ROOT.glob("*.md"):
+            text = file.read_text(encoding="utf-8")
+            self.assertEqual(text.count("<details>"), text.count("</details>"), file)
+            for link in re.findall(r"\]\(([^()\n]+)\)", text):
+                path = link.split("#", 1)[0]
+                if path and "://" not in path:
+                    self.assertTrue((ROOT / path).is_file(), link)
 
     def test_stock_layers(self):
         stock = SKILLS / "a-stock-data"
@@ -174,20 +200,10 @@ class Integration(unittest.TestCase):
                     entry = f"enterprise-research/modules/{module}/GUIDE.md"
                     self.assertIn(entry.removeprefix("enterprise-research/"),
                                   z.read("enterprise-research/SKILL.md").decode())
-                    original = (SKILLS / module / "SKILL.md").read_text(encoding="utf-8")
-                    guide = original.split("\n---\n", 1)[1].lstrip().replace("](SKILL.md", "](GUIDE.md")
-                    self.assertEqual(z.read(entry).decode().replace("\r\n", "\n"), guide)
-                for module in sync.NAMES:
-                    for src in (SKILLS / module).rglob("*"):
-                        if not src.is_file() or "__pycache__" in src.parts:
-                            continue
-                        key = src.relative_to(SKILLS / module).as_posix()
-                        if key.startswith("agents/") or key == "SKILL.md":
-                            continue
-                        source = src.read_bytes()
-                        if key.endswith(".md"):
-                            source = source.replace(b"](SKILL.md", b"](GUIDE.md")
-                        self.assertEqual(z.read(f"enterprise-research/modules/{module}/{key}"), source, key)
+                for src in ENTRY.rglob("*"):
+                    if src.is_file() and "__pycache__" not in src.parts:
+                        key = src.relative_to(ENTRY.parent).as_posix()
+                        self.assertEqual(z.read(key), src.read_bytes(), key)
                 self.assertIn("enterprise-research/modules/humanizer-zh/LICENSE", entries)
                 self.assertIn("enterprise-research/modules/a-stock-data/LICENSE", entries)
                 self.assertEqual(z.read("enterprise-research/sync.py"), (ROOT / "sync.py").read_bytes())

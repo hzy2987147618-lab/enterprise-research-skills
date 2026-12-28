@@ -18,7 +18,7 @@
 
 ## 复核与交接
 
-新建项目时，用 Python 3.10 或更高版本在本技能目录执行。示例将输出写到仓库之外，请把路径换成已有目录。
+新建项目时，用 Python 3.10 或更高版本在本模块目录执行。示例将输出写到仓库之外，请把路径换成已有目录。
 
 ```sh
 python -X utf8 scripts/checklist.py "../../../调查清单.csv"
@@ -28,6 +28,6 @@ python -X utf8 scripts/compare_length.py "../../../成稿.docx"
 
 清单按维度记录工作进度，事实表按证据记录事件。两者分开保存。选择 [事实表字段](references/investigation-dimensions.md#事实业务与判断) 或信息核查模块的 ledger.csv 作为表头。已有 XLSX 可使用“事实”工作表，需另装 openpyxl。检查器只读文件，返回 0 表示本轮检查无提示，1 表示需复核，2 表示参数或读取失败。未传事实表将跳过对应检查。
 
-[执行入口](SKILL.md) · [交易与批量核查](references/evidence-and-batches.md) · [主体架构](references/company-profile-and-figures.md) · [产品研究](references/product-and-company-research.md) · [选图](references/figure-design.md)
+[执行入口](GUIDE.md) · [交易与批量核查](references/evidence-and-batches.md) · [主体架构](references/company-profile-and-figures.md) · [产品研究](references/product-and-company-research.md) · [选图](references/figure-design.md)
 
 交接时保存资料截止日、名单原始行、法人标识、清单、事实表和报告版本。报告、台账及私密资料只存放在授权的工作目录。

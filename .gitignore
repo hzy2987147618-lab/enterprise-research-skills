@@ -15,6 +15,6 @@ __pycache__/
 /tmp/
 /output/
 *.csv
-!skills/enterprise-sources/ledger.csv
+!skills/enterprise-research/modules/enterprise-sources/ledger.csv
 .DS_Store
 Thumbs.db

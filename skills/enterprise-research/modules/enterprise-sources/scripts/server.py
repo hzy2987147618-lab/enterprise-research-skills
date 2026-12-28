@@ -53,7 +53,7 @@ DEFAULTS = [
     "cls-telegraph", "wallstreetcn-quick", "jin10", "gelonghui",
     "eastmoney", "sina", "yicai", "caixin", "stcn", "cnfin",
 ]
-DATE = re.compile(r"(?<!\d)(20\d{2})[-/]?(\d{2})[-/]?(\d{2})(?=[/_-]|[0-9])")
+DATE = re.compile(r"(?:^|/|_|/t)(20\d{2})[-/]?(\d{2})[-/]?(\d{2})(?=[/_-]|[0-9])")
 
 
 def read_url(url: str, timeout: int = 8) -> bytes:
@@ -106,7 +106,10 @@ def page_items(url: str, pattern: str) -> list[dict]:
         day = DATE.search(link.path)
         item = {"title": title, "url": link._replace(query="", fragment="").geturl()}
         if day:
-            item["date_in_url"] = "-".join(day.groups())
+            try:
+                item["date_in_url"] = datetime(*map(int, day.groups())).date().isoformat()
+            except ValueError:
+                pass  # 链接中的编号未必是日期，仍保留标题和链接。
         rows.setdefault(item["url"], item)
     return sorted(rows.values(), key=lambda item: item.get("date_in_url", ""), reverse=True)
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "企业研究与尽调"
+  short_description: "单家与批量尽调、核查工商和交易、查 A 股披露、绘图及审校中文稿"
+  default_prompt: "用 $enterprise-research 按我的问题核查企业信息。完整尽调按 17 章组织，单项问题只回答所问，说明证据能支持到哪一步。"

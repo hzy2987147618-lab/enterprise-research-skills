@@ -30,7 +30,7 @@ export IWENCAI_BASE_URL="https://openapi.iwencai.com"
 # 注册后安装 SkillHub CLI，再安装 report-search 技能即可获得 Key
 ```
 
-其他数据源（QT / 东财 / THS / Baidu股市通 / Sina / 巨潮 / CLS / mootdx / baostock / 申万 / 人民银行 / 国家统计局 / 沪深北交易所 / 中证 / 国证 / 通达信官网 / 华尔街见闻 / 央视网 / 中债 / 中国货币网 / 五个期货交易所 / 上金所）全部免费，无需 key。
+除上述示例外，其他数据源也须按当前访问条件和许可使用。调用前检查权限、费用、响应字段和时点，遇到限制时改查公开原件。
 
 ### mootdx 客户端（必读，规避 0.11.x BESTIP 空串 bug）
 

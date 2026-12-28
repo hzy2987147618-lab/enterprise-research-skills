@@ -367,7 +367,7 @@ A: **不是！** 43=振幅%，46=PB。网上很多教程写错了，这里是实
 A: `size` 参数默认 10，调到 50。隐藏参数，文档未写明但实测可用。
 
 ### Q: 哪些数据源需要 API Key？
-A: 只有 iwencai 需要。其余 33 个来源（QT / 东财 / THS / Sina / 巨潮 / CLS / 交易所与期货交易所 / 中债 / 货币网等）全部免费无 key。
+A: 问财语义检索示例需要 Key。其他入口的授权、额度和费用要逐项确认。
 
 ### Q: THS热点接口需要 cookie 吗？
 A: **不需要**。仅 User-Agent 即可，零鉴权 73ms 拿到 ~125 只当日强势股。但**不要去打 search.10jqka.com.cn 的 iwencai NL 选股接口** —— 那个有 hexin-v cookie JS 签名鉴权，跟热点接口完全两码事。
@@ -385,6 +385,6 @@ A: THS `stock_board_industry_summary_ths` 接口 2026 年初加了反爬 401（�
 A: mootdx 走 TCP 直连通达信行情服务器，需国内 IP 才稳定。海外环境建议走代理。QT财经和Baidu股市通不受影响。
 
 ### Q: 不用 Claude Code，能用吗？
-A: 能。SKILL.md 本质是 Markdown + 内嵌 Python 代码。Codex、OpenClaw 或任何 AI 编程助手都能读取。你也可以直接把 Python 代码段复制出来在自己的脚本里跑。
+A: 能。模块提供 Markdown 指南与 Python 示例。Codex、OpenClaw 或任何 AI 编程助手都能读取。你也可以直接把 Python 代码段复制出来在自己的脚本里跑。
 
 ---

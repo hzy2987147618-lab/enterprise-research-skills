@@ -6,12 +6,12 @@
 
 ```python
 import requests
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 def _cninfo_ts_to_date(ts):
     """巨潮 announcementTime 返回 Unix 毫秒整数，需转换为日期字符串。"""
     if isinstance(ts, (int, float)):
-        return datetime.fromtimestamp(ts / 1000).strftime("%Y-%m-%d")
+        return datetime.fromtimestamp(ts / 1000, timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     return str(ts)[:10] if ts else ""
 
 # 巨潮 股票→orgId 映射（模块级缓存，首次调用时拉取一次，全程复用）
@@ -24,7 +24,7 @@ def _cninfo_orgid(code: str) -> str:
     global _CNINFO_ORGID_MAP
     if not _CNINFO_ORGID_MAP:
         try:
-            r = requests.get("http://www.cninfo.com.cn/new/data/szse_stock.json",
+            r = requests.get("https://www.cninfo.com.cn/new/data/szse_stock.json",
                              headers={"User-Agent": UA}, timeout=15)
             _CNINFO_ORGID_MAP = {s["code"]: s["orgId"]
                                  for s in r.json().get("stockList", [])}
@@ -37,9 +37,9 @@ def _cninfo_orgid(code: str) -> str:
     # #46：改用 get_prefix()，原先只认 6/8/4，会把 51x 沪 ETF、900x 沪 B、920x 北交所判错
     return f"gs{get_prefix(code)}0{code}"
 
-def cninfo_announcements(code: str, page_size: int = 30) -> list[dict]:
+def cninfo_announcements(code: str, page_size: int = 30, *, page_num: int = 1, date_range: str = "") -> list[dict]:
     """
-    巨潮公告全文检索。
+    巨潮公告单页查询。page_num 从 1 开始。date_range 格式为 YYYY-MM-DD~YYYY-MM-DD。
     返回: [{title, type, date, url}]
     """
     url = "https://www.cninfo.com.cn/new/hisAnnouncement/query"
@@ -49,11 +49,11 @@ def cninfo_announcements(code: str, page_size: int = 30) -> list[dict]:
         "stock": f"{code},{org_id}",
         "tabName": "fulltext",
         "pageSize": str(page_size),
-        "pageNum": "1",
+        "pageNum": str(page_num),
         "column": "",
         "category": "",
         "plate": "",
-        "seDate": "",
+        "seDate": date_range,
         "searchkey": "",
         "secid": "",
         "sortName": "",
@@ -67,15 +67,20 @@ def cninfo_announcements(code: str, page_size: int = 30) -> list[dict]:
         "Origin": "https://www.cninfo.com.cn",
     }
     r = requests.post(url, data=payload, headers=headers, timeout=15)
+    r.raise_for_status()
     d = r.json()
+    if "announcements" not in d or (d["announcements"] is None and d.get("totalAnnouncement") != 0):
+        raise ValueError("公告查询未返回有效结果，请检查期间、页码和访问权限")
 
     rows = []
     for item in d.get("announcements", []) or []:
+        path = item.get("adjunctUrl") or ""
         rows.append({
             "title": item.get("announcementTitle", ""),
             "type": item.get("announcementTypeName", ""),
             "date": _cninfo_ts_to_date(item.get("announcementTime")),
-            "url": f"https://www.cninfo.com.cn/new/disclosure/detail?annoId={item.get('announcementId', '')}",
+            "url": "https://static.cninfo.com.cn/" + path if path.startswith("finalpage/") else
+                   f"https://www.cninfo.com.cn/new/disclosure/detail?annoId={item.get('announcementId', '')}",
         })
     return rows
 

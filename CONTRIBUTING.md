@@ -6,9 +6,9 @@
 
 | 想改什么 | 维护入口 |
 | --- | --- |
-| 技能触发、任务分工与交接 | [入口路由](AGENTS.md) 与相应技能的 SKILL.md |
-| 维度、章节、制图 | [维度库](skills/enterprise-due-diligence/references/investigation-dimensions.md)、[章名表](skills/enterprise-due-diligence/references/report-writing.md) 和 [制图参数](skills/enterprise-figures/README.md) |
-| 客户端路径与新增技能 | [连接脚本](sync.py)、[插件清单](.claude-plugin/marketplace.json) 和 [安装说明](DOWNLOADS.md) |
+| 技能触发、任务分工与交接 | [统一入口](skills/enterprise-research/SKILL.md) 与相应模块的 GUIDE.md |
+| 维度、章节、制图 | [维度库](skills/enterprise-research/modules/enterprise-due-diligence/references/investigation-dimensions.md)、[章名表](skills/enterprise-research/modules/enterprise-due-diligence/references/report-writing.md) 和 [制图参数](skills/enterprise-research/modules/enterprise-figures/README.md) |
+| 客户端路径与安装方式 | [连接脚本](sync.py)、[插件清单](.claude-plugin/marketplace.json) 和 [安装说明](DOWNLOADS.md) |
 | 打包和离线回归 | [打包脚本](package.py) 与 [测试](tests/test_release.py) |
 
 ## 本地验证

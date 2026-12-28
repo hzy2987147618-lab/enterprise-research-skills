@@ -31,7 +31,6 @@ def main():
     parser = argparse.ArgumentParser(description="将同一份技能目录连接到多个 Agent。保留已有文件。")
     parser.add_argument("--agent", nargs="+", choices=AGENTS, help="选择一个或多个 Agent")
     parser.add_argument("--target", type=Path, action="append", help="指定 skills 父目录，可重复")
-    parser.add_argument("--only", choices=NAMES, nargs="+", help="只安装选中的内置技能")
     parser.add_argument("--extra", type=Path, action="append", help="额外的本地技能目录，须含 SKILL.md")
     parser.add_argument("--check", action="store_true", help="只检查，不创建任何文件")
     args = parser.parse_args()
@@ -42,16 +41,11 @@ def main():
     destinations.extend(args.target or [])
     if not destinations:
         parser.error("请选择 --agent 或 --target")
-    single = (ROOT / "SKILL.md").is_file()
-    if single:
-        if args.only:
-            parser.error("统一包按一个技能连接，不能拆分。")
-        for module in NAMES:
-            if not (ROOT / "modules" / module / "GUIDE.md").is_file():
-                parser.error(f"统一包缺少 {module}，请重新完整解压")
-        sources = {"enterprise-research": ROOT}
-    else:
-        sources = {name: ROOT / "skills" / name for name in args.only or NAMES}
+    entry_root = ROOT if (ROOT / "SKILL.md").is_file() else ROOT / "skills/enterprise-research"
+    for module in NAMES:
+        if not (entry_root / "modules" / module / "GUIDE.md").is_file():
+            parser.error(f"缺少 {module}，请检查安装目录是否完整")
+    sources = {"enterprise-research": entry_root}
     for folder in args.extra or []:
         folder = folder.expanduser().resolve()
         if folder.name in (*NAMES, "enterprise-research") or folder.name in sources or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", folder.name):
@@ -75,7 +69,7 @@ def main():
     if (shared / "skills").resolve() in scan:
         scan.add((Path(os.environ.get("DSH_HOME") or home / ".dsh") / "skills").resolve())
     for dest in sorted(scan):
-        for other in NAMES if single else ("enterprise-research",):
+        for other in NAMES:
             if os.path.lexists(dest / other):
                 print("检测到已有研究技能，保留原目录", dest / other)
                 conflicts = True
