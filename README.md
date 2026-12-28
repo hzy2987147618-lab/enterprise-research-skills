@@ -201,4 +201,4 @@ python -X utf8 scripts/check_report.py "项目目录/成稿.docx" --ledger "项�
 
 [参与维护与运行测试](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [发行说明与校验](https://github.com/hzy2987147618-lab/enterprise-research-skills/releases/latest) · [安全反馈](SECURITY.md)
 
-原创内容采用 [MIT](LICENSE)。中文审校保留原作者的 [MIT 声明](skills/enterprise-research/modules/humanizer-zh/LICENSE)，A 股数据模块沿用 [Apache 2.0](skills/enterprise-research/modules/a-stock-data/LICENSE)。
+自 v2.0.1 起，项目原创内容采用 [MITNC-1.1（No Capture）](LICENSE)。中文审校沿用 [MIT](skills/enterprise-research/modules/humanizer-zh/LICENSE)，A 股数据沿用 [Apache 2.0](skills/enterprise-research/modules/a-stock-data/LICENSE)。已按 MIT 发布的旧版本沿用原授权。[查看许可范围](skills/enterprise-research/LICENSE-SCOPE.md)

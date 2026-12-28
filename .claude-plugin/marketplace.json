@@ -10,7 +10,7 @@
     {
       "name": "enterprise-research",
       "description": "核实公司经营事实，完成企业尽调、A 股披露核验、研究图表和中文审校。",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "source": "./",
       "strict": false,
       "skills": [

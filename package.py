@@ -36,7 +36,9 @@ def packages():
         if folder + "GUIDE.md" not in payload:
             raise ValueError(f"缺少 {name} 指南")
         payload.setdefault(folder + "LICENSE", files["LICENSE"])
-    payload.update({"LICENSE": files["LICENSE"], "sync.py": files["sync.py"]})
+    if payload.get("LICENSE") != files["LICENSE"]:
+        raise ValueError("仓库与技能目录的许可文件应一致")
+    payload["sync.py"] = files["sync.py"]
     yield "enterprise-research.zip", bundle("enterprise-research", payload)
 
 

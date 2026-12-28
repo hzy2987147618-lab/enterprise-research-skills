@@ -1,6 +1,7 @@
 ---
 name: enterprise-research
 description: 企业研究与尽调。用于单家或批量尽职调查、更新或复核报告，也可单查工商股权、历史投资、融资、诉讼、技术、客户订单、交付回款、A 股公告、行情和财务数据，绘制企业研究图表或审校中文稿。按委托范围读取包内指南。
+license: MITNC-1.1 (见 LICENSE 和 LICENSE-SCOPE.md)
 ---
 
 # 企业研究与尽调

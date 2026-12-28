@@ -204,8 +204,14 @@ class Integration(unittest.TestCase):
                     if src.is_file() and "__pycache__" not in src.parts:
                         key = src.relative_to(ENTRY.parent).as_posix()
                         self.assertEqual(z.read(key), src.read_bytes(), key)
-                self.assertIn("enterprise-research/modules/humanizer-zh/LICENSE", entries)
-                self.assertIn("enterprise-research/modules/a-stock-data/LICENSE", entries)
+                license_bytes = (ROOT / "LICENSE").read_bytes()
+                self.assertIn(b"LicenseRef-MITNC-1.1", license_bytes)
+                self.assertEqual(z.read("enterprise-research/LICENSE"), license_bytes)
+                self.assertIn("enterprise-research/LICENSE-SCOPE.md", entries)
+                for module in sync.NAMES:
+                    module_license = SKILLS / module / "LICENSE"
+                    expected = module_license.read_bytes() if module_license.is_file() else license_bytes
+                    self.assertEqual(z.read(f"enterprise-research/modules/{module}/LICENSE"), expected)
                 self.assertEqual(z.read("enterprise-research/sync.py"), (ROOT / "sync.py").read_bytes())
                 for filename in entries:
                     if not filename.endswith(".md"):
