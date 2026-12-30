@@ -97,7 +97,7 @@ python sync.py --agent qwenwork workbuddy codex pi deepseek claude --check
 | 英文润色 | [humanizer 独立下载](https://codeload.github.com/blader/humanizer/zip/a7d8ee075f06e624024beac0d4485b179a5e16ab)，与中文审校分段使用 |
 | 工商、股权、司法与公告 | [企业信息检索技能集](https://codeload.github.com/duhu2000/financial-services-qcc/zip/fb1289cf1c58fa99a3af37d594488400a22974b7) · [iFinD 安装入口](https://mcp.51ifind.com/gwstatic/static/ds_web/ifind-mcp-web/skills/SKILL_INSTALL_GUIDE.md)，按授权选择 |
 | 外部网页与新闻 | [Agent Reach 下载](https://codeload.github.com/Panniantong/Agent-Reach/zip/3bf3f00078d32d023b3ee150906e7cd006312e8a) · [只读新闻服务](skills/enterprise-research/modules/enterprise-sources/scripts/server.py) · [连接说明](skills/enterprise-research/modules/enterprise-sources/connections.md) |
-| 文档及图表 | 脚本复核 Word 和 CSV 仅需 Python 标准库。读取 XLSX 另需 openpyxl。绘图需要 Matplotlib 3.8+ 和中文字体。Word 排版、目录和 PDF 需要另有文档工具 |
+| 文档及图表 | 脚本复核 Word 和 CSV 仅需 Python 标准库。读取 XLSX 另需 openpyxl。绘图需要 Matplotlib 3.8+ 和中文字体。同版 PDF 页尾留白检查另需 PyMuPDF。Word 排版、目录和 PDF 导出需要另有文档工具 |
 
 要把已检查的扩展与内置技能一起连接，可执行 `python sync.py --agent claude pi --extra "~/extensions/humanizer"`。扩展目录名必须与入口里的 name 一致。第三方包单独维护，更新前检查其许可和依赖。严格校验 YAML 的客户端如拒绝原版扩展，可在个人副本里把非标准的 origin 和 version 放到 metadata 下，保留原始版本与许可。
 

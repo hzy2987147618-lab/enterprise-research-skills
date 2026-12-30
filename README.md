@@ -69,7 +69,7 @@ npx skills add hzy2987147618-lab/enterprise-research-skills --skill enterprise-r
 
 ## 项目架构
 
-[统一入口](skills/enterprise-research/SKILL.md)根据问题选择模块。完整尽调从核对法人和期间开始，正文和图表共用同一份事实表。单项核查、查公告、绘图和改稿可直接进行。
+[统一入口](skills/enterprise-research/SKILL.md)根据问题选择模块。完整尽调从核对法人和事实时效开始，正文与图表共用一份事实表。先写行业全貌及产业链，再比较代表企业、历史融资和可比产品。修订原稿时逐章检查事实归属、重复、有效限定及实际分页。单项核查、查公告、绘图和改稿可直接进行。
 
 <details>
 <summary>查看产品树示例</summary>

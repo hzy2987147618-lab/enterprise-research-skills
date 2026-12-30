@@ -1,5 +1,6 @@
 """Read-only review of recurring editorial errors in enterprise DD Word files."""
 import argparse
+from datetime import date
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -16,8 +17,10 @@ MODEL = re.compile(r"(?:[A-Za-z]{1,10}\s*[-]?\d+(?:[-.]\d+)*[A-Za-z]*)(?:\s+(?:P
 YELLOW = "FFF2A8"
 VAGUE = re.compile(r"取决于|有望形成优势|具有一定潜力|基础较好|建议持续关注|仍需进一步验证|能否.{1,24}直接关系到")
 
+
 def text_of(node):
     return "".join(t.text or "" for t in node.iter(NS + "t"))
+
 
 def check_paragraph(p, end_only=False, no_sources=False):
     text = text_of(p)
@@ -80,6 +83,7 @@ def check_paragraph(p, end_only=False, no_sources=False):
         if any(not ok for start, end, ok in spans if start < match.end() and end > match.start()):
             yield "检查整条括注的浅黄底纹、常规字重和黑字"
 
+
 def review(body, end_only=False, no_sources=False):
     paragraphs = [(p, text_of(p).strip()) for p in body.iter(NS + "p")]
     paragraphs = [(p, t) for p, t in paragraphs if t]
@@ -107,12 +111,88 @@ def review(body, end_only=False, no_sources=False):
         if METHOD.search(heading):
             yield f"表{i} 复核是否为通用方法表  {heading[:50]}"
 
+
+
 METHOD_TEXT = re.compile(r"应如何证明|核验分[一二三四五六七八九十\d]+步|应按.{0,30}回看|"
                          r"评价.{0,16}需要?区分|若把.{0,35}就会|应分别理解|不同层面|"
                          r"应重点关注|还需进一步|决定了?.{0,12}毛利")
 CHAPTER = re.compile(r"^[一二三四五六七八九十]+、")
 
+
+def industry_review(body, heading_ids):
+    """Flag short sections for reading, not a minimum length."""
+    active, label, length = False, "", 0
+    for node in body:
+        text = text_of(node).strip()
+        heading = node.tag == NS + "p" and (value(node, f"{NS}pPr/{NS}pStyle") in heading_ids
+                                           or value(node, f"{NS}pPr/{NS}outlineLvl") == "0")
+        if heading or (active and node.tag == NS + "p" and re.match(r"^（[一二三四五六七八九十]+）", text)):
+            if label and length < 200:
+                yield f"未核：第五章{label}较短，复核行业实证、对照条件与经营结论，勿按字数填充"
+            if heading:
+                active = text.startswith("五、")
+            label, length = (text if active and not heading else ""), 0
+        elif active:
+            length += len(re.sub(r"\s", "", text))
+
+
+def whitespace_review(path):
+    import fitz
+    with fitz.open(path) as pdf:
+        if len(pdf) < 5:
+            raise ValueError("PDF 页数不足，检查是否为完整的17章报告")
+        for i in range(3, len(pdf) - 1):
+            page = pdf[i]
+            h = page.rect.height
+            boxes = [b[:4] for b in page.get_text("blocks") if b[4].strip()]
+            boxes.extend(image["bbox"] for image in page.get_image_info())
+            bottom = max((y1 for _, y0, _, y1 in boxes if y0 < .92*h and y1 > .08*h), default=.08*h)
+            blank = (.92*h - bottom) / (.84*h)
+            if blank >= .25:
+                yield f"结构：PDF 第{i+1}页正文区尾部约{blank:.0%}空白，复核强制分页、图表和段落同页设置"
+
+
+def editorial_review(body, heading_ids):
+    """Flag passages for a human editor. Keep qualifications and distinct events."""
+    seen = {}
+    registration = False
+    for i, node in enumerate(body, 1):
+        if node.tag not in (NS + "p", NS + "tbl"):
+            continue
+        t = text_of(node).strip()
+        if not t:
+            continue
+        table = node.tag == NS + "tbl"
+        if not table:
+            style = value(node, f"{NS}pPr/{NS}pStyle")
+            if style in heading_ids or value(node, f"{NS}pPr/{NS}outlineLvl") == "0" or CHAPTER.match(t):
+                registration = False
+                continue
+            if re.match(r"^（[一二三四五六七八九十]+）", t):
+                registration = bool(re.search(r"登记信息|工商登记|名称沿革|曾用名", t))
+                continue
+        if registration and re.search(r"成交方|采购订单|成交供应商|项目成交|中标金额|负责集团层面的股权融资", t):
+            yield f"正文块{i} 登记小节夹带项目或融资，复核所属章节和紧邻表格  {t[:44]}"
+        if t.startswith(END):
+            continue
+        if re.search(r"报告主体是|下文简称前者|本次回查|两者容易混淆|按不同名称保留|便于按名称检索", t):
+            yield f"正文块{i} 行文或核查说明，改为直接陈述  {t[:44]}"
+        if not table and len(re.findall(r"不能据此|无法据此|不代表|不能证明|不能直接|也不能|不能将", t)) >= 2:
+            yield f"正文块{i} 多次排除假设，保留实际阶段及影响判断的限制  {t[:44]}"
+        paragraphs = node.iter(NS + "p") if table else [node]
+        for p in paragraphs:
+            for sentence in re.split(r"[。！？\n]", text_of(p)):
+                key = "".join(sentence.split())
+                if len(key) < 24 or key.startswith(("注：", "图注")):
+                    continue
+                prior = seen.setdefault(key, i)
+                if prior != i:
+                    yield f"正文块{i} 与正文块{prior}长句重复，核查有无新增信息  {key[:48]}"
+
+
 def content_review(body, heading_ids=()):
+    yield from editorial_review(body, heading_ids)
+    yield from industry_review(body, heading_ids)
     titles = []
     for i, p in enumerate(body.iter(NS + "p"), 1):
         t = text_of(p).strip()
@@ -144,6 +224,7 @@ def content_review(body, heading_ids=()):
         if sum(t.startswith(("待补", "（待补")) for t in cells) >= max(3, len(cells) / 2):
             yield f"表{i} 多项未填，考虑合并缺口并写明已知经营事实"
 
+
 def ledger_review(rows, report):
     required = {"编号", "主体", "业务", "事项", "事件日", "公告日", "数值", "单位", "原件", "状态", "后续", "报告原句"}
     rows = iter(rows)
@@ -166,6 +247,20 @@ def ledger_review(rows, report):
             yield f"事实行{n} 缺编号或编号重复"
         ids.add(ident)
         tag = f"事实行{n} {ident}"
+        if "时效状态" in header and r.get("状态") != "不适用":
+            timing = r.get("时效状态")
+            if timing not in {"当期确认", "历史", "已变更", "冲突", "待核"}:
+                yield f"未核：{tag} 补时效状态"
+            if timing in {"冲突", "待核", "已变更"} and not r.get("后续"):
+                yield f"未核：{tag} 补变化或冲突处理"
+            if not r.get("有效起止") or not r.get("对应章节"):
+                yield f"未核：{tag} 补有效期间和对应章节"
+            try:
+                verified = date.fromisoformat(r.get("最后核实日", ""))
+                if verified > date.today():
+                    yield f"未核：{tag} 最后核实日晚于今天"
+            except ValueError:
+                yield f"未核：{tag} 最后核实日应为 YYYY-MM-DD"
         if r.get("状态") in {"冲突", "未查"}:
             yield f"未核：{tag} {r['状态']}，请回查原件与后续进展"
         elif r.get("状态") not in {"已证实", "单方披露", "已查缺证", "不适用"}:
@@ -190,6 +285,7 @@ def ledger_review(rows, report):
     if not ids:
         yield "未核：事实表没有记录"
 
+
 def read_ledger(path, report):
     if path.suffix.lower() == ".csv":
         import csv
@@ -203,12 +299,37 @@ def read_ledger(path, report):
         finally:
             book.close()
 
+def peer_rows(body):
+    for table in body.iter(NS + "tbl"):
+        rows = [[text_of(c).strip() for c in r.findall(NS + "tc")] for r in table.findall(NS + "tr")]
+        if not rows or not rows[0] or rows[0][0] not in {"公司", "企业", "同行", "企业名称", "公司名称"}:
+            continue
+        header = "".join(rows[0][1:])
+        if re.search("估值|市值|型号|产品|技术路线|量产|交付|营收|竞争", header):
+            for row in rows[1:]:
+                if len(row) > 1 and row[0] and any(row[1:]):
+                    yield row[0], bool(re.search("估值|市值", header))
+
+
+def peer_review(body, baselines, peers):
+    old = {pair for baseline in baselines for pair in peer_rows(baseline)}
+    current = set(peer_rows(body))
+    for name in sorted(set(peers) | {n for n, _ in old}):
+        if not any(n == name for n, _ in current):
+            yield f"未核：具名同行表缺少 {name}，核对原稿、简称及表头"
+        elif (name, True) in old and (name, True) not in current:
+            yield f"未核：{name} 缺少原有估值或市值比较列"
+
+
 def main():
     parser = argparse.ArgumentParser(description="只读复核 Word 标记、末段及常见方法表。0 无提示，1 需复核，2 读取失败。")
     parser.add_argument("docx", type=Path)
     parser.add_argument("--end-only", action="store_true", help="仅在末段写缺项")
     parser.add_argument("--no-sources", action="store_true", help="无来源版跳过数据括注检查")
     parser.add_argument("--ledger", type=Path, help="事实表 XLSX 或 UTF-8 CSV")
+    parser.add_argument("--baseline", action="append", type=Path, default=[], help="同公司原稿，可多次使用")
+    parser.add_argument("--peer", action="append", default=[], help="须进入企业对照表的名称，可重复")
+    parser.add_argument("--pdf", type=Path, help="同版 Word 导出的 PDF，复核正文页尾空白，需 PyMuPDF")
     args = parser.parse_args()
     try:
         with ZipFile(args.docx) as doc:
@@ -220,6 +341,17 @@ def main():
             raise ValueError("缺少 Word 正文")
         issues = list(review(body, args.end_only, args.no_sources))
         checks = list(content_review(body, heading_ids))
+        originals = []
+        for path in args.baseline:
+            with ZipFile(path) as old:
+                original = ET.fromstring(old.read("word/document.xml")).find(NS + "body")
+                if original is None:
+                    raise ValueError(f"{path} 缺少 Word 正文")
+                originals.append(original)
+        if originals or args.peer:
+            checks.extend(peer_review(body, originals, args.peer))
+        if args.pdf:
+            checks.extend(whitespace_review(args.pdf))
         if args.ledger:
             checks.extend(read_ledger(args.ledger, text_of(body)))
     except (OSError, BadZipFile, KeyError, ET.ParseError, ValueError, ImportError) as exc:
@@ -234,6 +366,7 @@ def main():
     issues.extend(checks)
     print(f"{args.docx.name} 共 {len(issues)} 条复核提示。提示数量不代表业务通过。另查原件、业务与判断关联、图片、继承样式及实排。")
     return int(bool(issues))
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

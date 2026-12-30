@@ -88,7 +88,8 @@ class Integration(unittest.TestCase):
             sentence = f"{event}{value}{unit}"
             sentences.append(sentence)
             item = dict(编号=f"F{i}", 主体="供货方", 业务="设备", 事项=event, 数值=value,
-                        单位=unit, 原件=f"凭据{i}", 状态="已证实", 报告原句=sentence)
+                        单位=unit, 原件=f"凭据{i}", 状态="已证实", 报告原句=sentence, 有效起止="2025年",
+                        最后核实日="2025-12-31", 时效状态="历史", 对应章节="12")
             rows.append([item.get(k, "") for k in header])
         report = "，".join(sentences)
         self.assertFalse(list(ledger_review(rows, report)))
@@ -178,7 +179,7 @@ class Integration(unittest.TestCase):
             self.skipTest("optional openpyxl is unavailable")
         doc = openpyxl.load_workbook(io.BytesIO(workbook(dimensions())))
         self.assertEqual(doc.sheetnames, ["逐项调查", "事实", "业务", "判断"])
-        self.assertEqual([ws.max_column for ws in doc], [13, 12, 12, 8])
+        self.assertEqual([ws.max_column for ws in doc], [13, 16, 12, 8])
         self.assertEqual([ws.max_row for ws in doc], [70, 1, 1, 1])
         self.assertEqual(sum(row[4] == "未查" for row in list(doc.worksheets[0].values)[4:]), 36)
         self.assertFalse(any("缺列" in m for m in ledger_review(doc["事实"].values, "")))
